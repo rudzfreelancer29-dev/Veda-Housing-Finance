@@ -6,8 +6,9 @@ const pool = require("../db");
 
 async function findAll() {
   const { rows } = await pool.query(
-    `SELECT id, name, email, role, is_active, created_at
-     FROM users WHERE role = 'manager' ORDER BY created_at DESC`
+    `SELECT u.id, u.name, u.email, u.role, u.is_active, u.created_at,
+            (SELECT COUNT(*)::int FROM applications a WHERE a.assigned_to = u.id) AS applications
+     FROM users u WHERE u.role = 'manager' ORDER BY u.created_at DESC`
   );
   return rows;
 }
